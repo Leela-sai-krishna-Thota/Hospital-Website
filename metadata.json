@@ -1,0 +1,6 @@
+{
+  "name": "Hospital Website and Portal",
+  "description": "A modern and responsive hospital website with department browsing, appointment booking, patient dashboard, reports view, and admin management panel, built using React, Tailwind CSS, and Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

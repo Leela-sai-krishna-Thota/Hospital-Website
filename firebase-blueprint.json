@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Information about registered users including role (patient, admin)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Match auth.uid" },
+        "name": { "type": "string", "description": "Full name" },
+        "email": { "type": "string", "description": "Email address" },
+        "role": { "type": "string", "enum": ["patient", "admin"], "description": "User privilege tier" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Record creation timestamp" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Hospital medical staff",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier" },
+        "name": { "type": "string", "description": "Doctor name with title" },
+        "specialty": { "type": "string", "description": "Expertise" },
+        "department": { "type": "string", "description": "Hospital department" },
+        "image": { "type": "string", "description": "Doctor portrait URL or placeholder designation" },
+        "rating": { "type": "string", "description": "User reviews rating" },
+        "experience": { "type": "string", "description": "Years of expertise description" },
+        "bio": { "type": "string", "description": "Doctor short biography" },
+        "availability": {
+          "type": "string",
+          "description": "Availability days or times statement"
+        }
+      },
+      "required": ["id", "name", "specialty", "department", "experience"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Medical consultation details booked by clients",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique appointment identifier" },
+        "patientId": { "type": "string", "description": "Owner userId" },
+        "patientName": { "type": "string", "description": "Patient's full name" },
+        "patientEmail": { "type": "string", "description": "Patient's contact email" },
+        "doctorId": { "type": "string", "description": "Consulting doctor id" },
+        "doctorName": { "type": "string", "description": "Doctor's full name" },
+        "department": { "type": "string", "description": "Target department" },
+        "date": { "type": "string", "description": "Appointment date string" },
+        "time": { "type": "string", "description": "Appointment time slots" },
+        "reason": { "type": "string", "description": "Reason for medical visit" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed", "cancelled"], "description": "Review status" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "patientId", "patientName", "patientEmail", "doctorId", "doctorName", "department", "date", "time", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Medical records and diagnostics reports",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique record identifier" },
+        "patientId": { "type": "string", "description": "Owner userId" },
+        "patientName": { "type": "string", "description": "Patient associated name" },
+        "title": { "type": "string", "description": "Report title (e.g. Blood Panel)" },
+        "type": { "type": "string", "description": "Record division (Lab Report, Prescription, X-Ray)" },
+        "date": { "type": "string", "description": "Diagnostic date" },
+        "notes": { "type": "string", "description": "Associated clinical notes" },
+        "fileUrl": { "type": "string", "description": "Simulated file document link or notes body" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "patientId", "patientName", "title", "type", "date", "notes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Users information data document"
+    },
+    "doctors/{doctorId}": {
+      "schema": "Doctor",
+      "description": "Registered list of doctors documents"
+    },
+    "appointments/{appointmentId}": {
+      "schema": "Appointment",
+      "description": "Created and updated doctor appointments"
+    },
+    "reports/{reportId}": {
+      "schema": "Report",
+      "description": "Uploaded diagnoses, prescriptions, and lab result files"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (default-deny catch-all)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'thotaleelasaikrishna@gmail.com' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // USERS COLLECTION
+    // Users can read and write only their own records. Admins can view profiles.
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    // DOCTORS COLLECTION
+    // Anyone can read/list clinical doctor directories, but only Admins can create or update profiles here.
+    match /doctors/{doctorId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // APPOINTMENTS COLLECTION
+    // Patients can create, view, and update their own appointments. Admins have unrestricted view and status updates.
+    match /appointments/{appointmentId} {
+      allow get: if isOwner(resource.data.patientId) || isAdmin();
+      
+      // Let patients query their own appointments (Query Enforcer)
+      allow list: if isSignedIn() && (
+        resource.data.patientId == request.auth.uid || 
+        isAdmin()
+      );
+      
+      allow create: if isSignedIn() && 
+        request.resource.data.patientId == request.auth.uid &&
+        request.resource.data.status == 'pending';
+        
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        (isOwner(resource.data.patientId) && 
+         request.resource.data.patientId == resource.data.patientId &&
+         request.resource.data.status == 'cancelled' &&
+         resource.data.status == 'pending')
+      );
+      
+      allow delete: if false;
+    }
+
+    // REPORTS COLLECTION
+    // Patients can only create and access their own diagnostic files. Admins can view records.
+    match /reports/{reportId} {
+      allow get: if isOwner(resource.data.patientId) || isAdmin();
+      
+      // Enforce query safety rules (Query Enforcer)
+      allow list: if isSignedIn() && (
+        resource.data.patientId == request.auth.uid || 
+        isAdmin()
+      );
+      
+      allow create: if isSignedIn() && 
+        request.resource.data.patientId == request.auth.uid;
+        
+      allow update: if false; // Lab medical records are immutable after creation
+      allow delete: if false; // Prevent deletion of diagnostic records
+    }
+  }
+}
